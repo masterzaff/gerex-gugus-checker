@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>GEREX 2026 — Gugus Checker Maba</title>
+        <meta
+            name="description"
+            content="Cek gugus dan region kamu sebagai mahasiswa baru dengan mudah menggunakan NRP."
+        />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+            rel="stylesheet"
+        />
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Plus Jakarta Sans"', "sans-serif"],
+                            mono: ['"Plus Jakarta Sans"', "monospace"],
+                        },
+                        colors: {
+                            campus: {
+                                blue: "#1E3A8A",
+                                bluelight: "#2563EB",
+                                yellow: "#FBBF24",
+                                bg: "#F8FAFC",
+                                text: "#0F172A",
+                            },
+                        },
+                        boxShadow: {
+                            brutal: "4px 4px 0px 0px rgba(30, 58, 138, 1)",
+                            "brutal-hover":
+                                "2px 2px 0px 0px rgba(30, 58, 138, 1)",
+                            "brutal-sm": "2px 2px 0px 0px rgba(30, 58, 138, 1)",
+                        },
+                        keyframes: {
+                            "slide-up": {
+                                "0%": {
+                                    opacity: "0",
+                                    transform: "translateY(20px)",
+                                },
+                                "100%": {
+                                    opacity: "1",
+                                    transform: "translateY(0)",
+                                },
+                            },
+                        },
+                        animation: {
+                            "slide-up": "slide-up 0.3s ease-out forwards",
+                        },
+                    },
+                },
+            };
+        </script>
+    </head>
+    <body
+        class="min-h-screen flex flex-col items-center py-12 px-4 selection:bg-campus-yellow selection:text-campus-blue bg-campus-bg bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] bg-[size:24px_24px] text-campus-text"
+    >
+        <!-- HEADER -->
+        <header class="text-center mb-8 sm:mb-10 w-full max-w-md px-2">
+            <div
+                class="inline-block bg-campus-yellow text-campus-blue border-2 border-campus-blue px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-4 shadow-brutal-sm -rotate-2"
+            >
+                Get Your ID Card!
+            </div>
+            <h1
+                class="text-4xl md:text-5xl font-black text-campus-blue tracking-tight leading-none"
+            >
+                Gerigi &times; UKM Expo 2026
+            </h1>
+            <p
+                id="header-desc"
+                class="text-slate-500 font-medium text-sm md:text-base mt-3"
+            >
+                Masukkan NRP untuk mengecek gugus dan region kamu.
+            </p>
+        </header>
+
+        <!-- MAIN CONTAINER -->
+        <main class="w-full max-w-md">
+            <!-- SEARCH BOX -->
+            <div
+                id="search-box"
+                class="bg-white border-2 border-slate-200 p-5 rounded-2xl shadow-sm mb-6"
+            >
+                <label
+                    class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2"
+                >
+                    Masukkan NRP
+                </label>
+                <div class="flex gap-2">
+                    <input
+                        id="nrp-input"
+                        type="text"
+                        maxlength="14"
+                        placeholder="Contoh: 5025231001"
+                        autocomplete="off"
+                        class="flex-1 min-w-0 rounded-xl px-4 py-3 text-campus-blue font-bold placeholder-slate-300 border-2 border-slate-200 transition-all duration-200 focus:outline-none focus:border-campus-bluelight focus:shadow-[4px_4px_0px_0px_rgba(37,99,235,0.2)]"
+                    />
+                    <button
+                        id="search-btn"
+                        onclick="searchMaba()"
+                        class="px-5 py-3 rounded-xl shadow-brutal flex items-center gap-2 bg-campus-yellow text-campus-blue border-2 border-campus-blue font-extrabold transition-all duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                    >
+                        Cek!
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESULT AREA -->
+            <div id="result-area" class="relative">
+                <!-- SUCCESS CARD (KTM STYLE) -->
+                <div id="card-success" class="hidden animate-slide-up">
+                    <!-- Lanyard Hole -->
+                    <div
+                        class="w-[40px] h-[8px] bg-campus-bg border-2 border-campus-blue rounded-full mx-auto mb-3 relative before:content-[''] before:absolute before:-top-[15px] before:left-1/2 before:-translate-x-1/2 before:w-[20px] before:h-[15px] before:border-2 before:border-slate-300 before:border-b-0 before:rounded-t-[10px] before:-z-10"
+                    ></div>
+
+                    <!-- ID Card Body -->
+                    <div
+                        class="bg-white border-[3px] border-campus-blue rounded-2xl overflow-hidden relative shadow-brutal rotate-1 hover:rotate-0 transition-transform duration-300"
+                    >
+                        <!-- Card Header -->
+                        <div
+                            class="bg-campus-blue text-white px-5 py-3 font-extrabold uppercase tracking-[0.05em] flex justify-between items-center"
+                        >
+                            <span>Student Pass</span>
+                            <span
+                                class="text-campus-yellow text-xs px-2 py-0.5 border border-campus-yellow rounded-full"
+                                >Active</span
+                            >
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-6 pb-4 relative">
+                            <!-- Watermark -->
+                            <div
+                                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[70px] sm:text-[100px] font-black text-slate-50 opacity-50 z-0 -rotate-[15deg] pointer-events-none select-none leading-none text-center"
+                            >
+                                GEREX 2026
+                            </div>
+
+                            <div
+                                class="relative z-10 flex flex-col sm:flex-row gap-4 sm:gap-5 items-center sm:items-start text-center sm:text-left"
+                            >
+                                <!-- Avatar Area -->
+                                <div class="flex flex-col items-center">
+                                    <div
+                                        class="w-20 h-24 bg-slate-200 border-2 border-campus-blue rounded-lg flex items-center justify-center overflow-hidden mb-2 relative"
+                                    >
+                                        <div
+                                            class="absolute inset-0 bg-gradient-to-br from-campus-bluelight to-campus-blue opacity-10"
+                                        ></div>
+                                        <svg
+                                            class="w-10 h-10 text-campus-blue/40"
+                                            fill="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                                            />
+                                        </svg>
+                                    </div>
+                                    <div
+                                        class="bg-campus-blue text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase"
+                                    >
+                                        Verified
+                                    </div>
+                                </div>
+
+                                <!-- Info Area -->
+                                <div class="flex-1 pt-1">
+                                    <div class="mb-4">
+                                        <p
+                                            class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5"
+                                        >
+                                            Nama Lengkap
+                                        </p>
+                                        <h2
+                                            id="card-nama"
+                                            class="text-xl font-black text-campus-blue leading-tight uppercase"
+                                        >
+                                            Budi Santoso
+                                        </h2>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <p
+                                            class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5"
+                                        >
+                                            NRP
+                                        </p>
+                                        <p
+                                            id="card-nrp"
+                                            class="text-base font-bold text-slate-700 tracking-wider"
+                                        >
+                                            5025231001
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Badges -->
+                            <div
+                                class="relative z-10 mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t-2 border-dashed border-slate-200 pt-4"
+                            >
+                                <div>
+                                    <p
+                                        class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1"
+                                    >
+                                        Gugus
+                                    </p>
+                                    <div
+                                        class="inline-flex items-center gap-1.5 bg-green-100 text-green-800 border border-green-300 px-2.5 py-1 rounded-md text-xs font-bold"
+                                    >
+                                        <span
+                                            class="w-2 h-2 rounded-full bg-green-500 animate-pulse"
+                                        ></span>
+                                        <span id="card-gugus">Wang Anshi</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p
+                                        class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1"
+                                    >
+                                        Region
+                                    </p>
+                                    <div
+                                        class="inline-flex items-center gap-1 bg-purple-100 text-purple-800 border border-purple-300 px-2.5 py-1 rounded-md text-xs font-bold"
+                                    >
+                                        <span id="card-region"
+                                            >Middle Kingdom Legacy</span
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Barcode Footer -->
+                            <div
+                                class="relative z-10 mt-6 pt-2 text-center flex flex-col items-center"
+                            >
+                                <svg
+                                    id="barcode"
+                                    class="w-full max-w-[250px] h-[40px] opacity-80"
+                                ></svg>
+                                <p
+                                    class="text-[8px] font-bold text-slate-400 mt-1 uppercase tracking-widest"
+                                >
+                                    Gerex Access Generated
+                                    <span id="card-timestamp"></span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ERROR CARD -->
+                <div
+                    id="card-error"
+                    class="hidden bg-white border-2 border-red-500 rounded-2xl p-6 shadow-[4px_4px_0px_0px_rgba(239,68,68,1)] -rotate-1 animate-slide-up"
+                >
+                    <div
+                        class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center sm:items-start text-center sm:text-left"
+                    >
+                        <div
+                            class="bg-red-100 text-red-500 p-2 rounded-xl border border-red-200 flex-shrink-0"
+                        >
+                            <svg
+                                class="w-6 h-6"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                                />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-black text-red-600 text-lg">
+                                Waduh, nggak ketemu!
+                            </h3>
+                            <p
+                                id="card-error-msg"
+                                class="text-sm text-slate-600 mt-1 font-medium leading-relaxed"
+                            >
+                                NRP-nya typo nggak tuh? Coba cek lagi deh,
+                                pastiin angkanya bener.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LOADING STATE -->
+                <div
+                    id="card-loading"
+                    class="hidden bg-white border-2 border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center gap-4 shadow-sm animate-slide-up"
+                >
+                    <div
+                        class="w-12 h-12 border-4 border-campus-bg border-t-campus-bluelight rounded-full animate-spin"
+                    ></div>
+                    <p class="text-sm font-bold text-slate-500 animate-pulse">
+                        Lagi nyari datanya bentar...
+                    </p>
+                </div>
+            </div>
+
+            <!-- ACTION AREA (BACK BUTTON) -->
+            <div
+                id="action-area"
+                class="hidden mt-6 flex justify-center animate-slide-up"
+            >
+                <button
+                    onclick="resetSearch()"
+                    class="px-6 py-2.5 rounded-xl border-2 border-slate-300 text-slate-500 font-bold hover:bg-slate-100 hover:text-slate-700 hover:border-slate-400 transition-colors flex items-center gap-2"
+                >
+                    <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                        />
+                    </svg>
+                    Kembali Cari
+                </button>
+            </div>
+
+            <!-- DEMO CONTROLS -->
+            <div class="mt-10 flex flex-col items-center justify-center gap-3">
+                <span
+                    class="text-xs font-bold text-slate-400 uppercase tracking-wider"
+                    >Test Mode:</span
+                >
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button
+                        onclick="showDemoSuccess()"
+                        class="text-xs font-bold bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg hover:border-campus-blue hover:text-campus-blue transition-colors"
+                    >
+                        🔥 Success
+                    </button>
+                    <button
+                        onclick="showDemoError()"
+                        class="text-xs font-bold bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg hover:border-red-500 hover:text-red-500 transition-colors"
+                    >
+                        💀 Error
+                    </button>
+                    <button
+                        onclick="showDemoLoading()"
+                        class="text-xs font-bold bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg hover:border-campus-yellow hover:text-campus-yellow transition-colors"
+                    >
+                        ⏳ Loading
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <script>
+            const nowTime = () =>
+                new Date().toLocaleTimeString("id-ID", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                });
+
+            function hideAll() {
+                document.getElementById("card-success").classList.add("hidden");
+                document.getElementById("card-error").classList.add("hidden");
+                document.getElementById("card-loading").classList.add("hidden");
+            }
+
+            function resetSearch() {
+                hideAll();
+                document
+                    .getElementById("header-desc")
+                    .classList.remove("hidden");
+                document
+                    .getElementById("search-box")
+                    .classList.remove("hidden");
+                document.getElementById("action-area").classList.add("hidden");
+                document.getElementById("nrp-input").value = "";
+                document.getElementById("nrp-input").focus();
+            }
+
+            function hideSearch() {
+                document.getElementById("header-desc").classList.add("hidden");
+                document.getElementById("search-box").classList.add("hidden");
+                document
+                    .getElementById("action-area")
+                    .classList.remove("hidden");
+            }
+
+            function showSuccess(data) {
+                hideAll();
+                hideSearch();
+                document.getElementById("card-nama").textContent = data.nama;
+                document.getElementById("card-nrp").textContent = data.nrp;
+                document.getElementById("card-gugus").textContent = data.gugus;
+                document.getElementById("card-region").textContent =
+                    data.region;
+                document.getElementById("card-timestamp").textContent =
+                    nowTime();
+
+                // Generate real barcode
+                JsBarcode("#barcode", data.nrp, {
+                    format: "CODE128",
+                    displayValue: false,
+                    height: 40,
+                    margin: 0,
+                    background: "transparent",
+                    lineColor: "#0F172A",
+                });
+
+                document
+                    .getElementById("card-success")
+                    .classList.remove("hidden");
+            }
+
+            function showError(msg) {
+                hideAll();
+                hideSearch();
+                document.getElementById("card-error-msg").textContent =
+                    msg || "NRP-nya ga valid bro. Coba ketik yang bener.";
+                document
+                    .getElementById("card-error")
+                    .classList.remove("hidden");
+            }
+
+            function showLoading() {
+                hideAll();
+                hideSearch();
+                document
+                    .getElementById("card-loading")
+                    .classList.remove("hidden");
+            }
+
+            async function searchMaba() {
+                const nrp = document.getElementById("nrp-input").value.trim();
+                if (!nrp) {
+                    document.getElementById("nrp-input").focus();
+                    return;
+                }
+                showLoading();
+                try {
+                    const res = await fetch(
+                        `/api/v1/students/${encodeURIComponent(nrp)}`,
+                    );
+                    const json = await res.json();
+                    if (res.ok && json.status === "success")
+                        showSuccess(json.data);
+                    else showError(json.message);
+                } catch {
+                    showError(
+                        "Koneksi gagal! Server lagi mati atau error deh kayaknya.",
+                    );
+                }
+            }
+
+            document
+                .getElementById("nrp-input")
+                .addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") searchMaba();
+                });
+
+            // Demo helpers
+            const demoData = {
+                nrp: "5025251001",
+                nama: "Muhammad Faiz",
+                gugus: "Wang Anshi",
+                region: "Middle Kingdom Legacy",
+            };
+            function showDemoSuccess() {
+                showSuccess(demoData);
+            }
+            function showDemoError() {
+                showError(
+                    "NRP-nya nggak ada di database nih! Coba cek lagi deh, pastiin angkanya bener.",
+                );
+            }
+            function showDemoLoading() {
+                showLoading();
+                setTimeout(() => showSuccess(demoData), 1500);
+            }
+        </script>
+    </body>
+</html>
