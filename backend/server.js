@@ -5,9 +5,26 @@ const { findStudentByNrp } = require("./db");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || "0.0.0.0";
+
+// Only the cloudflared host and the local machine itself may connect.
+// Checked against the raw TCP peer address, which can't be spoofed via headers.
+const ALLOWED_IPS = new Set([
+  "127.0.0.1",
+  "::1",
+  "::ffff:127.0.0.1",
+  "192.168.3.101",
+  "::ffff:192.168.3.101",
+]);
 
 app.disable("x-powered-by");
+
+app.use((req, res, next) => {
+  if (!ALLOWED_IPS.has(req.socket.remoteAddress)) {
+    return res.status(403).end();
+  }
+  next();
+});
 
 app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
